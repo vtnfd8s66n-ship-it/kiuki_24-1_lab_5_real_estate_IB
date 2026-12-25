@@ -30,6 +30,11 @@ nav {
     margin-top: 20px;
 }
 
+a:focus-visible {
+    outline: 3px solid #0866b6;
+    outline-offset: 3px;
+}
+
 nav a {
     color: white;
     text-decoration: none;
@@ -104,6 +109,12 @@ select {
     font-size: 15px;
 }
 
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid #0866b6;
+    outline-offset: 3px;
+}
+
 button {
     padding: 12px 20px;
     border: none;
@@ -114,20 +125,36 @@ button {
     cursor: pointer;
 }
 
+td button {
+    display: block;
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 5px;
+}
+
 button:disabled {
     opacity: 0.6;
     cursor: default;
+}
+
+button:focus-visible {
+    outline: 3px solid #0866b6;
+    outline-offset: 3px;
 }
 
 button:hover:not(:disabled) {
     background-color: #173c2e;
 }
 
-button:focus-visible,
-input:focus-visible,
-a:focus-visible {
-    outline: 3px solid #0866b6;
-    outline-offset: 3px;
+.form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+#loan-fields {
+    background-color: #e4eee6;
 }
 
 #status {
@@ -163,13 +190,8 @@ th {
 td {
     background-color: #f2f5f3;
     font-size: 14px;
-}
-
-td button {
-    display: block;
-    width: 100%;
-    padding: 8px;
-    margin-bottom: 5px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
 }
 
 .delete-button {
@@ -236,20 +258,4 @@ footer {
     fieldset {
         padding: 15px;
     }
-}
-
-.form-actions {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-#loan-fields {
-    background-color: #e4eee6;
-}
-
-td {
-    white-space: pre-line;
-    overflow-wrap: anywhere;
 }
