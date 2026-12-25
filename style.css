@@ -93,7 +93,8 @@ label {
     margin-bottom: 5px;
 }
 
-input {
+input,
+select {
     width: 100%;
     padding: 10px;
     border: 1px solid #74877a;
@@ -235,4 +236,20 @@ footer {
     fieldset {
         padding: 15px;
     }
+}
+
+.form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+#loan-fields {
+    background-color: #e4eee6;
+}
+
+td {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
 }

@@ -6,6 +6,7 @@ const propertyCount = document.getElementById("property-count");
 const statusElement = document.getElementById("status");
 const submitButton = document.getElementById("submit-button");
 const clearAllButton = document.getElementById("clear-all");
+const loanFields = document.getElementById("loan-fields");
 
 const fields = {
     name: document.getElementById("property-name"),
@@ -20,11 +21,23 @@ const fields = {
     rent: document.getElementById("rent"),
     monthlyCost: document.getElementById("monthly-cost"),
     annualCost: document.getElementById("annual-cost"),
-    months: document.getElementById("months")
+    months: document.getElementById("months"),
+    funding: document.getElementById("funding"),
+    downPayment: document.getElementById("down-payment"),
+    annualRate: document.getElementById("annual-rate"),
+    loanYears: document.getElementById("loan-years"),
+    bankCost: document.getElementById("bank-cost")
 };
 
 let properties = [];
 let editingIndex = -1;
+
+function updateLoanFields() {
+    const mortgage = fields.funding.value === "mortgage";
+
+    loanFields.hidden = !mortgage;
+    loanFields.disabled = !mortgage;
+}
 
 function loadProperties() {
     try {
@@ -34,7 +47,14 @@ function loadProperties() {
             const data = JSON.parse(saved);
 
             if (Array.isArray(data)) {
-                properties = data;
+                properties = data.map(property => ({
+                    funding: "cash",
+                    downPayment: 20,
+                    annualRate: 7,
+                    loanYears: 20,
+                    bankCost: 0,
+                    ...property
+                }));
             }
         }
     } catch (error) {
@@ -115,6 +135,70 @@ function calculateProperty(property) {
         ? investment / netAnnualIncome
         : null;
 
+    let downPaymentAmount = 0;
+    let loanAmount = 0;
+    let monthlyPayment = 0;
+    let totalInterest = 0;
+    let totalLoanPayments = 0;
+    let firstYearPrincipal = 0;
+    let ownInvestment = investment;
+
+    if (property.funding === "mortgage") {
+        downPaymentAmount =
+            property.price * property.downPayment / 100;
+
+        loanAmount =
+            property.price - downPaymentAmount;
+
+        const monthlyRate =
+            property.annualRate / 100 / 12;
+
+        const paymentMonths =
+            property.loanYears * 12;
+
+        if (monthlyRate === 0) {
+            monthlyPayment = loanAmount / paymentMonths;
+        } else {
+            monthlyPayment =
+                loanAmount * monthlyRate /
+                (1 - Math.pow(1 + monthlyRate, -paymentMonths));
+        }
+
+        totalLoanPayments =
+            monthlyPayment * paymentMonths;
+
+        totalInterest =
+            Math.max(0, totalLoanPayments - loanAmount);
+
+        ownInvestment =
+            downPaymentAmount +
+            property.repair +
+            property.purchaseCost +
+            property.bankCost;
+
+        let remainingDebt = loanAmount;
+
+        for (let i = 0; i < 12; i++) {
+            const interest = remainingDebt * monthlyRate;
+            const principal = monthlyPayment - interest;
+
+            remainingDebt =
+                Math.max(0, remainingDebt - principal);
+        }
+
+        firstYearPrincipal = loanAmount - remainingDebt;
+    }
+
+    const annualCashFlow =
+        netAnnualIncome - monthlyPayment * 12;
+
+    const monthlyCashFlow =
+        annualCashFlow / 12;
+
+    const ownYield = ownInvestment > 0
+        ? annualCashFlow / ownInvestment * 100
+        : null;
+
     return {
         investment,
         squareMeterPrice,
@@ -123,12 +207,23 @@ function calculateProperty(property) {
         netAnnualIncome,
         averageMonthlyIncome,
         annualYield,
-        payback
+        payback,
+        downPaymentAmount,
+        loanAmount,
+        monthlyPayment,
+        totalInterest,
+        totalLoanPayments,
+        firstYearPrincipal,
+        ownInvestment,
+        annualCashFlow,
+        monthlyCashFlow,
+        ownYield
     };
 }
 
 function formatMoney(value) {
     return value.toLocaleString("uk-UA", {
+        minimumFractionDigits: 2,
         maximumFractionDigits: 2
     }) + " грн";
 }
@@ -143,7 +238,6 @@ function addCell(row, value) {
 
 function renderProperties() {
     tableBody.textContent = "";
-
     propertyCount.textContent = properties.length;
     clearAllButton.disabled = properties.length === 0;
 
@@ -190,16 +284,58 @@ function renderProperties() {
 
         addCell(row, formatMoney(result.investment));
         addCell(row, formatMoney(result.squareMeterPrice));
-        addCell(row, formatMoney(property.rent));
-        addCell(row, formatMoney(result.monthlyIncome));
-        addCell(row, formatMoney(result.grossAnnualIncome));
-        addCell(row, formatMoney(result.netAnnualIncome));
-        addCell(row, formatMoney(result.averageMonthlyIncome));
-        addCell(row, result.annualYield.toFixed(2) + " %");
 
-        addCell(row, result.payback === null
-            ? "Не окупається"
-            : result.payback.toFixed(2) + " років");
+        addCell(row,
+            "Оренда: " + formatMoney(property.rent) +
+            "\nЧистий за місяць оренди: " +
+            formatMoney(result.monthlyIncome)
+        );
+
+        addCell(row,
+            "Валовий: " + formatMoney(result.grossAnnualIncome) +
+            "\nЧистий: " + formatMoney(result.netAnnualIncome) +
+            "\nСередній за місяць: " +
+            formatMoney(result.averageMonthlyIncome)
+        );
+
+        addCell(row,
+            result.annualYield.toFixed(2) + " %" +
+            "\n" +
+            (result.payback === null
+                ? "Не окупається"
+                : result.payback.toFixed(2) + " років")
+        );
+
+        if (property.funding === "mortgage") {
+            addCell(row,
+                "Іпотечний кредит" +
+                "\nСтавка: " + property.annualRate + " %" +
+                "\nСтрок: " + property.loanYears + " років" +
+                "\nВнесок: " + formatMoney(result.downPaymentAmount) +
+                "\nКредит: " + formatMoney(result.loanAmount) +
+                "\nПлатіж за місяць: " + formatMoney(result.monthlyPayment) +
+                "\nВідсотки за весь строк: " + formatMoney(result.totalInterest) +
+                "\nЗагальні платежі банку: " + formatMoney(result.totalLoanPayments) +
+                "\nПогашення боргу за перший рік: " +
+                formatMoney(result.firstYearPrincipal)
+            );
+        } else {
+            addCell(row, "Власні кошти");
+        }
+
+        addCell(row, formatMoney(result.ownInvestment));
+
+        addCell(row,
+            "Середній за місяць: " +
+            formatMoney(result.monthlyCashFlow) +
+            "\nЗа рік: " + formatMoney(result.annualCashFlow)
+        );
+
+        addCell(row,
+            result.ownYield === null
+                ? "Не визначається"
+                : result.ownYield.toFixed(2) + " %"
+        );
 
         const actions = row.insertCell();
 
@@ -245,6 +381,8 @@ function editProperty(index) {
 
     editingIndex = index;
 
+    updateLoanFields();
+
     submitButton.textContent = "Зберегти зміни";
     statusElement.textContent = "Редагування об'єкта.";
 
@@ -257,6 +395,8 @@ function deleteProperty(index) {
 
     updateProperties("Об'єкт видалено.");
 }
+
+fields.funding.addEventListener("change", updateLoanFields);
 
 form.addEventListener("submit", event => {
     event.preventDefault();
@@ -285,17 +425,18 @@ form.addEventListener("submit", event => {
 
     if (editingIndex === -1) {
         properties.push(property);
-
         updateProperties("Об'єкт додано.");
     } else {
         properties[editingIndex] = property;
-
         updateProperties("Зміни збережено.");
     }
 });
 
 form.addEventListener("reset", () => {
     editingIndex = -1;
+
+    fields.funding.value = "cash";
+    updateLoanFields();
 
     submitButton.textContent = "Розрахувати та додати";
     statusElement.textContent = "Введіть дані про нерухомість.";
@@ -310,4 +451,5 @@ clearAllButton.addEventListener("click", () => {
 });
 
 loadProperties();
+updateLoanFields();
 renderProperties();

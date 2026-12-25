@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rivne Estate</title>
+    <title>Estate</title>
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
@@ -25,9 +25,8 @@
 
     <section id="about">
         <h2>Порівняння нерухомості</h2>
-
         <p>Додавайте власні об'єкти нерухомості,
-            розраховуйте дохідність та порівнюйте результати.</p>
+            розраховуйте дохідність та порівнюйте способи придбання.</p>
     </section>
 
     <section id="calculator">
@@ -43,8 +42,7 @@
                        maxlength="80" required>
 
                 <label for="city">Місто:</label>
-                <input type="text" id="city"
-                       maxlength="60" required>
+                <input type="text" id="city" maxlength="60" required>
 
                 <label for="address">Адреса:</label>
                 <input type="text" id="address" maxlength="120">
@@ -66,8 +64,7 @@
                 <legend>Початкові вкладення</legend>
 
                 <label for="price">Вартість придбання, грн:</label>
-                <input type="number" id="price"
-                       min="1" required>
+                <input type="number" id="price" min="1" required>
 
                 <label for="repair">Ремонт та меблі, грн:</label>
                 <input type="number" id="repair"
@@ -78,14 +75,19 @@
                 </label>
                 <input type="number" id="purchase-cost"
                        min="0" value="0" required>
+
+                <label for="funding">Спосіб придбання:</label>
+                <select id="funding">
+                    <option value="cash">Власні кошти</option>
+                    <option value="mortgage">Іпотечний кредит</option>
+                </select>
             </fieldset>
 
             <fieldset>
                 <legend>Оренда та поточні витрати</legend>
 
                 <label for="rent">Щомісячна оренда, грн:</label>
-                <input type="number" id="rent"
-                       min="0" required>
+                <input type="number" id="rent" min="0" required>
 
                 <label for="monthly-cost">
                     Постійні щомісячні витрати, грн:
@@ -104,11 +106,35 @@
                        min="0" max="12" value="12" required>
             </fieldset>
 
-            <button type="submit" id="submit-button">
-                Розрахувати та додати
-            </button>
+            <fieldset id="loan-fields" hidden disabled>
+                <legend>Умови іпотечного кредитування</legend>
 
-            <button type="reset">Очистити</button>
+                <label for="down-payment">Перший внесок, %:</label>
+                <input type="number" id="down-payment"
+                       min="0" max="99.9" step="0.1" value="20" required>
+
+                <label for="annual-rate">Річна відсоткова ставка, %:</label>
+                <input type="number" id="annual-rate"
+                       min="0" max="100" step="0.1" value="7" required>
+
+                <label for="loan-years">Строк кредитування, років:</label>
+                <input type="number" id="loan-years"
+                       min="1" max="40" value="20" required>
+
+                <label for="bank-cost">Початкові банківські витрати, грн:</label>
+                <input type="number" id="bank-cost"
+                       min="0" value="0" required>
+
+                <p>Вкажіть умови кредитування самостійно.</p>
+            </fieldset>
+
+            <div class="form-actions">
+                <button type="submit" id="submit-button">
+                    Розрахувати та додати
+                </button>
+
+                <button type="reset">Очистити</button>
+            </div>
 
         </form>
 
@@ -125,15 +151,15 @@
                 <thead>
                 <tr>
                     <th scope="col">Об'єкт</th>
-                    <th scope="col">Початкові вкладення</th>
+                    <th scope="col">Початкові витрати без кредиту</th>
                     <th scope="col">Ціна за м²</th>
-                    <th scope="col">Місячна оренда</th>
-                    <th scope="col">Чистий дохід за місяць оренди</th>
-                    <th scope="col">Валовий річний дохід</th>
-                    <th scope="col">Чистий річний дохід</th>
-                    <th scope="col">Середній місячний дохід</th>
-                    <th scope="col">Річна дохідність</th>
-                    <th scope="col">Окупність</th>
+                    <th scope="col">Місячний дохід від оренди</th>
+                    <th scope="col">Річний дохід до сплати кредиту</th>
+                    <th scope="col">Дохідність та окупність без кредиту</th>
+                    <th scope="col">Фінансування</th>
+                    <th scope="col">Власні початкові вкладення</th>
+                    <th scope="col">Грошовий потік після кредиту</th>
+                    <th scope="col">Дохідність власних коштів</th>
                     <th scope="col">Дії</th>
                 </tr>
                 </thead>
@@ -161,9 +187,6 @@
             <li>Ціна квадратного метра =
                 ціна придбання / площа квартири.</li>
 
-            <li>Чистий дохід за місяць оренди =
-                орендна плата − щомісячні витрати.</li>
-
             <li>Валовий річний дохід =
                 щомісячна оренда × місяці оренди.</li>
 
@@ -171,18 +194,27 @@
                 валовий річний дохід − щомісячні витрати × 12
                 − додаткові річні витрати.</li>
 
-            <li>Середній чистий місячний дохід =
-                чистий річний дохід / 12.</li>
-
             <li>Річна дохідність =
                 чистий річний дохід / початкові вкладення × 100%.</li>
 
-            <li>Строк окупності =
+            <li>Проста окупність без кредиту =
                 початкові вкладення / додатний чистий річний дохід.</li>
+
+            <li>Щомісячний кредитний платіж
+                розраховується за ануїтетною формулою.</li>
+
+            <li>Річний грошовий потік після кредиту =
+                чистий річний дохід − кредитний платіж × 12.</li>
+
+            <li>Дохідність власних коштів =
+                річний грошовий потік / власні початкові вкладення × 100%.</li>
         </ul>
 
-        <p>Розрахунок є орієнтовним і не враховує інфляцію
-            та майбутні зміни вартості нерухомості.</p>
+        <p>Кредитний розрахунок передбачає фіксовану ставку
+            та однакові щомісячні платежі.
+            Не враховуються інфляція та зміни вартості нерухомості.
+            Умови конкретної кредитної програми, зокрема щодо
+            здавання квартири в оренду, перевіряються окремо.</p>
     </section>
 
 </main>
