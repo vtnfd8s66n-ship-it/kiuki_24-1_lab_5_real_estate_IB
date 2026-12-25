@@ -30,14 +30,14 @@ nav {
     margin-top: 20px;
 }
 
-a:focus-visible {
-    outline: 3px solid #0866b6;
-    outline-offset: 3px;
-}
-
 nav a {
     color: white;
     text-decoration: none;
+}
+
+a:focus-visible {
+    outline: 3px solid #0866b6;
+    outline-offset: 3px;
 }
 
 nav a:hover {
