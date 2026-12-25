@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rivne Estate</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+<header>
+    <h1>Rivne Estate</h1>
+    <p>Каталог нерухомості та калькулятор окупності</p>
+
+    <nav>
+        <a href="#about">Про ресурс</a>
+        <a href="#catalog">Каталог</a>
+        <a href="#calculator">Калькулятор</a>
+    </nav>
+</header>
+
+<main>
+
+    <section id="about">
+        <h2>Нерухомість у Рівному</h2>
+        <p>Підбір квартир за заданими параметрами та розрахунок
+            орієнтовної окупності від здавання в оренду.</p>
+        <p>Усі ціни та характеристики є умовними.</p>
+    </section>
+
+    <section id="catalog">
+        <h2>Каталог квартир</h2>
+
+        <form id="filters">
+            <label for="district">Район:</label>
+            <select id="district">
+                <option value="">Усі райони</option>
+                <option value="center">Центр</option>
+                <option value="north">Північний</option>
+                <option value="south">Південний</option>
+            </select>
+
+            <label for="rooms">Кількість кімнат:</label>
+            <select id="rooms">
+                <option value="">Будь-яка</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+            </select>
+
+            <label for="max-price">Максимальна ціна, грн:</label>
+            <input type="number" id="max-price" min="0">
+
+            <button type="submit">Знайти</button>
+            <button type="reset">Скинути</button>
+        </form>
+
+        <p id="catalog-status">Знайдено квартир: 6</p>
+
+        <div class="catalog-list">
+
+            <article class="property-card" data-district="center"
+                     data-rooms="1" data-price="1950000">
+                <h3>Квартира №1</h3>
+                <p>Район: Центр</p>
+                <p>Кімнат: 1</p>
+                <p>Площа: 38 м²</p>
+                <p>Оренда: 12 000 грн/міс.</p>
+                <p class="property-price">1 950 000 грн</p>
+                <button type="button" class="choose-button"
+                        data-property="1">Обрати</button>
+            </article>
+
+            <article class="property-card" data-district="north"
+                     data-rooms="2" data-price="2200000">
+                <h3>Квартира №2</h3>
+                <p>Район: Північний</p>
+                <p>Кімнат: 2</p>
+                <p>Площа: 54 м²</p>
+                <p>Оренда: 13 000 грн/міс.</p>
+                <p class="property-price">2 200 000 грн</p>
+                <button type="button" class="choose-button"
+                        data-property="2">Обрати</button>
+            </article>
+
+            <article class="property-card" data-district="south"
+                     data-rooms="1" data-price="1600000">
+                <h3>Квартира №3</h3>
+                <p>Район: Південний</p>
+                <p>Кімнат: 1</p>
+                <p>Площа: 36 м²</p>
+                <p>Оренда: 10 000 грн/міс.</p>
+                <p class="property-price">1 600 000 грн</p>
+                <button type="button" class="choose-button"
+                        data-property="3">Обрати</button>
+            </article>
+
+            <article class="property-card" data-district="center"
+                     data-rooms="2" data-price="2800000">
+                <h3>Квартира №4</h3>
+                <p>Район: Центр</p>
+                <p>Кімнат: 2</p>
+                <p>Площа: 62 м²</p>
+                <p>Оренда: 16 000 грн/міс.</p>
+                <p class="property-price">2 800 000 грн</p>
+                <button type="button" class="choose-button"
+                        data-property="4">Обрати</button>
+            </article>
+
+            <article class="property-card" data-district="north"
+                     data-rooms="3" data-price="2900000">
+                <h3>Квартира №5</h3>
+                <p>Район: Північний</p>
+                <p>Кімнат: 3</p>
+                <p>Площа: 76 м²</p>
+                <p>Оренда: 14 500 грн/міс.</p>
+                <p class="property-price">2 900 000 грн</p>
+                <button type="button" class="choose-button"
+                        data-property="5">Обрати</button>
+            </article>
+
+            <article class="property-card" data-district="south"
+                     data-rooms="2" data-price="1800000">
+                <h3>Квартира №6</h3>
+                <p>Район: Південний</p>
+                <p>Кімнат: 2</p>
+                <p>Площа: 48 м²</p>
+                <p>Оренда: 11 000 грн/міс.</p>
+                <p class="property-price">1 800 000 грн</p>
+                <button type="button" class="choose-button"
+                        data-property="6">Обрати</button>
+            </article>
+
+        </div>
+    </section>
+
+    <section id="calculator">
+        <h2>Калькулятор окупності</h2>
+
+        <div class="calculator-layout">
+
+            <form id="calculator-form">
+
+                <label for="property">Обрати квартиру:</label>
+                <select id="property">
+                    <option value="">Ввести дані вручну</option>
+                    <option value="1" data-price="1950000"
+                            data-rent="12000">Квартира №1</option>
+                    <option value="2" data-price="2200000"
+                            data-rent="13000">Квартира №2</option>
+                    <option value="3" data-price="1600000"
+                            data-rent="10000">Квартира №3</option>
+                    <option value="4" data-price="2800000"
+                            data-rent="16000">Квартира №4</option>
+                    <option value="5" data-price="2900000"
+                            data-rent="14500">Квартира №5</option>
+                    <option value="6" data-price="1800000"
+                            data-rent="11000">Квартира №6</option>
+                </select>
+
+                <label for="price">Вартість квартири, грн:</label>
+                <input type="number" id="price" min="1" required>
+
+                <label for="initial-cost">Початкові витрати, грн:</label>
+                <input type="number" id="initial-cost"
+                       min="0" value="0" required>
+
+                <label for="rent">Щомісячна оренда, грн:</label>
+                <input type="number" id="rent" min="0" required>
+
+                <label for="monthly-cost">Щомісячні витрати, грн:</label>
+                <input type="number" id="monthly-cost"
+                       min="0" value="0" required>
+
+                <label for="months">Місяців оренди на рік:</label>
+                <input type="number" id="months"
+                       min="0" max="12" value="12" required>
+
+                <button type="submit">Розрахувати</button>
+                <button type="reset">Очистити</button>
+
+            </form>
+
+            <div class="results">
+                <h3>Результати розрахунку</h3>
+
+                <p>Початкові вкладення:
+                    <span id="total-investment">—</span>
+                </p>
+
+                <p>Чистий річний дохід:
+                    <span id="annual-income">—</span>
+                </p>
+
+                <p>Річна дохідність:
+                    <span id="annual-yield">—</span>
+                </p>
+
+                <p>Строк окупності:
+                    <span id="payback">—</span>
+                </p>
+
+                <p id="calculator-status" role="status">
+                    Введіть дані для розрахунку.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="method">
+        <h2>Методика розрахунку</h2>
+        <ul>
+            <li>Вкладення = вартість квартири + початкові витрати.</li>
+            <li>Чистий річний дохід = оренда × місяці оренди − місячні витрати × 12.</li>
+            <li>Річна дохідність = чистий річний дохід / вкладення × 100%.</li>
+            <li>Строк окупності = вкладення / додатний чистий річний дохід.</li>
+        </ul>
+        <p>Розрахунок є спрощеним і не враховує інфляцію та зміну цін.</p>
+    </section>
+
+</main>
+
+<footer>
+    <p>Rivne Estate навчальний вебресурс</p>
+    <p>Братащук І. М. | КІУКІ 24-1 | 2026</p>
+</footer>
+
+</body>
+</html>
